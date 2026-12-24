@@ -8,7 +8,7 @@
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-K3s-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
 ![Apache Spark](https://img.shields.io/badge/Apache%20Spark-3.3.0-E25A1C?style=for-the-badge&logo=apachespark&logoColor=white)
 ![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-2.x-017CEE?style=for-the-badge&logo=apacheairflow&logoColor=white)
-![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-Streaming-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)
+![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-Pipeline%20Events-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)
 
 ![MinIO](https://img.shields.io/badge/MinIO-Data%20Lake-C72E49?style=for-the-badge&logo=minio&logoColor=white)
 ![JupyterLab](https://img.shields.io/badge/JupyterLab-Notebooks-F37626?style=for-the-badge&logo=jupyter&logoColor=white)
@@ -87,6 +87,10 @@ Power BI / Thrift ◄── MinIO Gold  ◄──  Spark ML (Regression Models) 
 
 ---
 
+## Kafka usage
+
+Kafka is used for **pipeline events**, such as publishing a `processing_started` event to `fhvhv-pipeline-events` when the Airflow workflow begins. The FHVHV trip-data processing path is batch-oriented: Airflow triggers Spark jobs that read Parquet data from MinIO Bronze, write Silver outputs, and continue into model training. Kafka is not described as a streaming ingestion layer for the FHVHV trip records.
+
 ## Tech Stack
 
 | Layer | Technology | Purpose |
@@ -95,7 +99,7 @@ Power BI / Thrift ◄── MinIO Gold  ◄──  Spark ML (Regression Models) 
 | **Network** | Tailscale Mesh VPN | Private cross-device connectivity |
 | **Compute Engine** | Apache Spark 3.3.0 | Distributed parallel processing |
 | **Data Lake** | MinIO (S3-compatible) | Bronze / Silver / Gold storage tiers |
-| **Stream Bus** | Apache Kafka | Future real-time streaming layer |
+| **Pipeline Events** | Apache Kafka | Publishes pipeline-start events; it is not the trip-data streaming path. |
 | **Orchestration** | Apache Airflow 2.x | Pipeline DAG scheduling |
 | **Notebooks** | JupyterLab + PySpark | Interactive exploration & ML |
 | **Metastore** | PostgreSQL | Airflow metadata + Hive metastore |
@@ -235,7 +239,7 @@ sudo k3s kubectl get pods -n bigdata -o wide
 | **Airflow Web UI** | `http://<MASTER_IP>:32082` | DAG pipeline orchestration |
 | **JupyterLab** | `http://<MASTER_IP>:32088/lab?token=lab` | PySpark interactive notebooks |
 | **MinIO Console** | `http://<MASTER_IP>:32090` | Data Lake buckets management |
-| **Kafka UI** | `http://<MASTER_IP>:32080` | Real-time stream topics management |
+| **Kafka UI** | `http://<MASTER_IP>:32080` | Pipeline-event topic inspection |
 | **Spark Thrift Server** | `<MASTER_IP>:10001` | JDBC/ODBC endpoint for Power BI |
 
 ---
